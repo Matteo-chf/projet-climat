@@ -37,7 +37,7 @@ flowchart LR
 | 1 · Extraction | Python, `requests`, `pandas` | API Open-Meteo | `raw_climate` |
 | 2 · Traitement | `pandas` (nettoyage), `PySpark` (agrégats) | `raw_climate` | `processed_climate_annual`, `processed_climate_city`, `processed_climate_report` |
 | 3 · Visualisation | `matplotlib`, `plotly` | `processed_climate_*` | `figures/` |
-| 4 · Machine learning | `scikit-learn` | `processed_climate_city`, `raw_climate` | ⚠️ à compléter |
+| 4 · Machine learning | `scikit-learn` | `processed_climate_city`, `processed_climate_annual` | `ml_clusters`, `ml_metrics`, `figures/5` à `9` |
 | 5 · Résilience | `pymongo`, `gzip`, `hashlib` | `raw_climate` | sauvegarde, restauration, empreinte |
 
 **Nombre de nœuds** : cluster MongoDB Atlas gratuit (M0), **3 nœuds** (jeu de réplicas : 1 primaire, 2 secondaires),
@@ -155,9 +155,65 @@ Lecture depuis MongoDB (`processed_climate_*`), quatre graphiques produits dans 
 ![Jours chauds](figures/4_jours_chauds.png)
 
 ### Étape 4 : machine learning (`notebooks/04_machine_learning.ipynb`)
-⚠️ **À compléter après exécution du notebook.** Prévu : **K-means** (regrouper les villes par régime climatique,
-variables standardisées, nombre de groupes choisi par le score de silhouette) et une **régression** (⚠️ préciser la
-cible et les variables). Pour chaque algorithme : paramètres, métrique, interprétation, limites.
+Lit `processed_climate_city` et `processed_climate_annual` (étape 2), écrit `ml_clusters` (une ligne par ville) et
+`ml_metrics` (un document), remplacés à chaque exécution. Graine fixée (`SEED = 42`) : résultats reproductibles.
+
+**Algorithme 1 : K-means (non supervisé), regrouper les villes par régime climatique.**
+- 6 variables : température moyenne, amplitude thermique, précipitations annuelles, amplitude des précipitations,
+  jours ≥ 30 °C, jours de gel. Elles sont **standardisées**, sinon les précipitations (centaines de mm) écraseraient
+  les températures dans les distances.
+- La tendance de réchauffement, la latitude, la longitude et l'altitude sont **exclues** du regroupement : les groupes
+  viennent du climat, et on regarde ensuite si ces groupes se réchauffent différemment.
+- Nombre de groupes k de 2 à 8, choisi par le **score de silhouette** : k = 5 (0,347 ; k = 4 donne 0,314).
+- Stabilité : ARI entre 20 relances (autres graines) : 0,73 en moyenne, 0,33 au minimum.
+
+| Groupe | Villes | Temp. moyenne | Particularité | Tendance (°C/décennie) |
+|---|---|---|---|---|
+| 1 | Helsinki, Kiev, Moscou, Oslo, Prague, Saint-Pétersbourg, Stockholm, Varsovie | 6,7 °C | continental froid, ≈ 130 jours de gel | 0,33 |
+| 2 | Munich, Reykjavik, Zurich | 7,3 °C | très arrosé (≈ 1 240 mm par an) | 0,28 |
+| 3 | Amsterdam, Berlin, Bruxelles, Copenhague, Dublin, Londres, Paris, Strasbourg | 10,0 °C | tempéré, faible amplitude des précipitations | 0,27 |
+| 4 | Bordeaux, Budapest, Lyon, Milan, Vienne | 11,7 °C | étés chauds (≈ 15 jours ≥ 30 °C par an) | 0,30 |
+| 5 | Brest, Marseille | 13,4 °C | quasi sans gel (≈ 4 jours) | 0,18 |
+
+*Lecture honnête.* La structure est **modérée** : une silhouette de 0,35 est loin de groupes nets (0,5 et plus), les
+groupes 2 et 5 ne comptent que 3 et 2 villes, et au moins une relance sur vingt donne un découpage assez différent
+(ARI minimum 0,33). Certains rapprochements viennent des variables choisies, pas d'une proximité géographique
+(Reykjavik avec Munich et Zurich à cause des précipitations ; Prague avec les villes continentales du nord). Les écarts
+de tendance entre groupes (0,18 à 0,33) sont indicatifs : non testés statistiquement, sur 2 à 8 villes par groupe.
+Le groupe quasi sans gel (Brest, Marseille) est celui qui se réchauffe le moins vite, ce qui rejoint le constat de
+l'étape 3 pour Brest.
+
+**Algorithme 2 : régression de la température annuelle d'une ville (°C).**
+- Variables : année, latitude, longitude, altitude. Aucune statistique calculée sur toutes les années n'est utilisée
+  comme variable (ce serait une fuite de données du test vers l'entraînement).
+- **Validation temporelle** : entraînement 1950-2015 (1 716 lignes), test 2016-2025 (260 lignes), jamais l'inverse.
+- Modèles : régression linéaire ; forêt aléatoire (300 arbres, `min_samples_leaf = 3`, sans réglage fin) ; référence =
+  moyenne passée de chaque ville.
+
+| Modèle | RMSE entraînement | RMSE test | MAE test | R² test | Biais test (prédit − observé) |
+|---|---|---|---|---|---|
+| Référence : moyenne passée de la ville | 0,84 | 1,63 | 1,48 | 0,62 | −1,48 °C |
+| Régression linéaire | 0,84 | 0,96 | 0,79 | 0,87 | −0,60 °C |
+| Forêt aléatoire | 0,44 | 0,68 | 0,56 | 0,94 | −0,29 °C |
+
+*Lecture honnête.*
+- Les deux modèles battent la référence sur la période de test, et la forêt fait mieux que la régression linéaire.
+- **Tous les biais sont négatifs** : les modèles sous-estiment le climat récent. C'est attendu, car la référence ne
+  voit pas le réchauffement, la forêt ne peut pas extrapoler une tendance hors de la plage d'années vue à
+  l'entraînement, et la linéaire en voit seulement une partie.
+- Le **R² est gonflé** par les écarts entre villes (le Nord est froid, le Sud chaud) : la latitude porte 84 % de
+  l'importance dans la forêt, l'année 7 %. Le R² mesure surtout la géographie, pas la prévision du réchauffement.
+  Le biais est la mesure la plus parlante pour la tendance.
+- Le coefficient de l'année en régression linéaire est de **+0,233 °C par décennie**, contre +0,288 pour la tendance
+  moyenne de l'étape 2 (calculée sur 1950-2025). Cet écart est cohérent avec un réchauffement plus rapide après 2015
+  que sur 1950-2015 (hypothèse non testée ici).
+- Les coefficients de latitude (−0,51 °C par degré) et d'altitude (−0,74 °C par 100 m) ont le signe attendu.
+- Limites : 26 villes ; 10 années de test fortement liées entre elles ; pas de réglage des hyperparamètres ; une seule
+  découpe temporelle ; les réanalyses (ERA5 / ERA5-Land, modèle « best match ») ne sont pas parfaitement homogènes
+  dans le temps. À ne pas présenter comme une prévision du climat futur.
+
+⚠️ **Figures à déposer** dans `figures/` après exécution du notebook : `5_choix_k.png`, `6_groupes_climatiques.png`,
+`7_profil_groupes.png`, `8_rechauffement_par_groupe.png`, `9_regression_test.png`.
 
 ### Étape 5 : sauvegarde et restauration (`notebooks/05_sauvegarde_restauration.ipynb`)
 Export compressé de `raw_climate`, restauration dans une base de test séparée (`climat_europe_restore_test`), puis
