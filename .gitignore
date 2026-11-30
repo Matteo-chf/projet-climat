@@ -1,0 +1,17 @@
+# --- Secrets : ne jamais versionner ---
+.env
+*.env
+secrets*
+*credentials*
+
+# --- Sauvegardes et données volumineuses (restent hors de GitHub) ---
+backup_*
+*.json.gz
+*.parquet
+figures.zip
+
+# --- Fichiers temporaires ---
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+.codecarbon.config
