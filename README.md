@@ -119,6 +119,8 @@ changement climatique (C3S) traitées par Open-Meteo.
 - Suivi énergétique avec CodeCarbon (voir section 6).
 
 ![Gestion des erreurs 429](captures/extraction_429.png)
+![Arrêt propre au quota journalier](captures/extraction_quota_journalier.png)
+![Exemple de document ville-année](captures/document_exemple.png)
 
 ### Étape 2 : traitement (`notebooks/02_traitement.ipynb`)
 1. **Lecture** de `raw_climate` dans un tableau journalier pandas (721 734 lignes pour 26 villes).
@@ -137,9 +139,11 @@ C'est attendu pour une réanalyse, qui est une grille sans trou par construction
 des données volontairement abîmées (doublon, 999 °C, `tmin` > `tmax`, liste tronquée) et détectent chaque défaut.
 Écart maximal pandas / PySpark sur les moyennes annuelles : **2,5 × 10⁻¹⁴**.
 
-![Rapport qualité](captures/qualite_donnees.png)
-![Vérification croisée](captures/verification_croisee.png)
-![Collections et tailles dans Atlas](captures/collections_atlas.png)
+![Rapport qualité avant nettoyage](captures/qualite_donnees_rapport.png)
+![Nettoyage](captures/qualite_donnees_nettoyage.png)
+![Lecture par Spark](captures/spark_lecture.png)
+![Vérification croisée pandas / PySpark](captures/verification_croisee.png)
+![Collections de la base climat_europe (interrogées depuis le notebook)](captures/collections_atlas.png)
 
 ### Étape 3 : visualisation (`notebooks/03_visualisation.ipynb`)
 Lecture depuis MongoDB (`processed_climate_*`), quatre graphiques produits dans `figures/`. Les titres sont calculés
