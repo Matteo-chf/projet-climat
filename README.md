@@ -134,7 +134,7 @@ changement climatique (C3S) traitées par Open-Meteo.
 5. **Vérification croisée pandas / PySpark** : le script refuse d'écrire dans MongoDB si les deux moteurs divergent.
 6. **Écriture idempotente** dans `processed_climate_*` et rapport qualité.
 
-Résultat observé : 2 964 années-villes calculées, **2 964 retenues** (0 exclue pour complétude < 95 %). ⚠️ Relever sur la capture du rapport qualité relancé le nombre de valeurs manquantes, doublons et valeurs hors bornes (0 sur les 26 villes du 30/11).
+Résultat observé au 01/12/2026 (2 964 documents, 39 villes) : **aucun défaut détecté** (0 valeur manquante, 0 doublon, 0 valeur hors bornes, 0 année manquante). 2 964 années-villes calculées, **2 964 retenues** (0 exclue pour complétude < 95 %).
 C'est attendu pour une réanalyse, qui est une grille sans trou par construction. Les contrôles ont été testés sur
 des données volontairement abîmées (doublon, 999 °C, `tmin` > `tmax`, liste tronquée) et détectent chaque défaut.
 Écart maximal pandas / PySpark sur les moyennes annuelles : **2,5 × 10⁻¹⁴** ; pente de Paris identique dans les deux moteurs (0,2787 °C par décennie).
@@ -228,8 +228,8 @@ vérification d'intégrité par **comptage de documents et empreinte SHA-256**. 
 |---|---|
 | Écart moyen 1995-2025 par rapport à 1950-1980 | environ **+1,2 °C** |
 | Tendance moyenne 1950-2025 | environ **+0,26 °C par décennie** |
-| Réchauffement le plus rapide | ⚠️ à relever dans le notebook 02 / figure 2 |
-| Réchauffement le plus lent | ⚠️ à relever dans le notebook 02 / figure 2 |
+| Réchauffement le plus rapide | Milan (+0,41 °C par décennie), puis Oslo (+0,40) et Kiev (+0,37) |
+| Réchauffement le plus lent | Dublin (+0,13), puis Athènes et Brest (+0,14 chacune) |
 
 Les villes du pourtour méditerranéen et de la péninsule ibérique (groupe 2 de l'étape 4) se réchauffent en moyenne moins vite (0,20 °C par décennie) que les autres (0,29), dans cet échantillon.
 
@@ -254,7 +254,7 @@ cluster ; réplication multi-régions.
 | Contrôle d'accès (IAM) | Utilisateur dédié `climat_user`, privilège `readWrite` limité aux bases `climat_europe` et `climat_europe_restore_test` (accès à une autre base refusé, vérifié : `OperationFailure`) ; secrets stockés hors du code (Secrets Colab), identifiants jamais versionnés | Liste d'accès réseau ouverte (`0.0.0.0/0`) car Colab n'a pas d'IP fixe. Le projet Atlas contient aussi 3 comptes `atlasAdmin`, non utilisés par ce pipeline | Droits limités par base et par collection, liste d'IP restreinte ou connexion privée, authentification multifacteur, suppression des comptes administrateurs inutilisés |
 | Gouvernance des données | Champ `source` dans chaque document, champs de traçabilité (`processed_at`, `pipeline`) dans les collections traitées, licence CC BY 4.0 et dictionnaire de données dans ce README, 4 variables seulement stockées (minimisation) | Pas de catalogue de données géré | Catalogue de données (type Glue Data Catalog ou Purview), politique de rétention et de classification formalisée |
 | Conformité (ISO/IEC 27018) | Les données sont des réanalyses météorologiques **non personnelles** : la norme, dédiée à la protection des données personnelles dans le cloud, ne s'applique donc pas ici | n/a | Chiffrement, masquage et tokenisation si des données personnelles étaient intégrées |
-| FinOps / sobriété | Mesure de l'énergie avec CodeCarbon à chaque étape, taille des collections suivie sur les 512 Mo (⚠️ relever la taille actuelle dans Atlas, 52,2 Mo avec 26 villes), stockage par ville-année plutôt que par jour | Quotas fixes, pas de facturation à l'usage | Suivi de la facture, politique de cycle de vie des données, alertes de budget |
+| FinOps / sobriété | Mesure de l'énergie avec CodeCarbon à chaque étape, taille des collections suivie sur les 512 Mo (78,4 Mo utilisés sur 512, dont 77,1 Mo pour `raw_climate`), stockage par ville-année plutôt que par jour | Quotas fixes, pas de facturation à l'usage | Suivi de la facture, politique de cycle de vie des données, alertes de budget |
 
 ![Utilisateurs Atlas et droits](captures/atlas_utilisateurs.png)
 ![Liste d'accès réseau](captures/atlas_reseau.png)
@@ -281,8 +281,10 @@ Mesures de l'énergie et des émissions estimées, une par étape (fichiers dans
 |---|---|---|---|
 | Extraction, jour 1 (13/11) | 304 s | 0,0034 kWh | 0,19 g CO₂e |
 | Extraction, jour 2 (30/11) | 1 349 s | 0,0041 kWh | 0,17 g CO₂e |
-| Traitement | 132 s | ⚠️ voir `energie/emissions_traitement.csv` | 0,020 g CO₂e |
-| Visualisation | ⚠️ | ⚠️ | ⚠️ |
+| Extraction, jour 3 (01/12) | ⚠️ voir `energie/emissions_jour3.csv` | ⚠️ | 0,17 g CO₂e |
+| Traitement (39 villes) | 247 s | ⚠️ voir `energie/emissions_traitement.csv` | 0,034 g CO₂e |
+| Visualisation | 188 s | ⚠️ voir `energie/emissions_visualisation.csv` | 0,024 g CO₂e |
+| Machine learning | 121 s | ⚠️ voir `energie/emissions_ml.csv` | 0,017 g CO₂e |
 
 Ces valeurs sont des **ordres de grandeur** : CodeCarbon est configuré avec l'intensité carbone du réseau français
 (`FRA`) par hypothèse, car la localisation du centre de calcul de Colab n'est pas connue.
