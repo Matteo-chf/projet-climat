@@ -1,0 +1,134 @@
+{
+  "kmeans": {
+    "k": 5,
+    "k_choisi_par": "silhouette",
+    "variables": [
+      "tmean_mean",
+      "temp_amplitude_c",
+      "precip_mean_year_mm",
+      "precip_amplitude_mm",
+      "hot_days_30_mean",
+      "frost_days_mean"
+    ],
+    "silhouette": 0.34665471382448726,
+    "ari_moyen": 0.7336261582988001,
+    "ari_min": 0.3264754467637783,
+    "variance_pca_2_composantes": 0.6661386889281479,
+    "n_villes": 26,
+    "choix_k": [
+      {
+        "k": 2,
+        "silhouette": 0.28405963242512355,
+        "inertia": 103.5181973085671
+      },
+      {
+        "k": 3,
+        "silhouette": 0.3078619892358925,
+        "inertia": 77.9470065745046
+      },
+      {
+        "k": 4,
+        "silhouette": 0.3140843213608129,
+        "inertia": 58.53913925992165
+      },
+      {
+        "k": 5,
+        "silhouette": 0.34665471382448726,
+        "inertia": 43.49362735718297
+      },
+      {
+        "k": 6,
+        "silhouette": 0.2954062920271127,
+        "inertia": 36.74381116700683
+      },
+      {
+        "k": 7,
+        "silhouette": 0.306929092409603,
+        "inertia": 30.839497877690107
+      },
+      {
+        "k": 8,
+        "silhouette": 0.28647730923164466,
+        "inertia": 26.796332366357113
+      }
+    ],
+    "groupes": {
+      "1": "Helsinki, Kiev, Moscou, Oslo, Prague, Saint-Petersbourg, Stockholm, Varsovie",
+      "2": "Munich, Reykjavik, Zurich",
+      "3": "Amsterdam, Berlin, Bruxelles, Copenhague, Dublin, Londres, Paris, Strasbourg",
+      "4": "Bordeaux, Budapest, Lyon, Milan, Vienne",
+      "5": "Brest, Marseille"
+    }
+  },
+  "regression": {
+    "variables": [
+      "year",
+      "latitude",
+      "longitude",
+      "elevation"
+    ],
+    "cible": "temperature annuelle moyenne (degC)",
+    "entrainement": "<= 2015",
+    "test": "2016-2025",
+    "n_train": 1716,
+    "n_test": 260,
+    "modeles": {
+      "Référence : moyenne passée de la ville": {
+        "test": {
+          "mae": 1.483086748251748,
+          "rmse": 1.6341765177539935,
+          "r2": 0.6229116182943798,
+          "biais": -1.4830301515151514
+        },
+        "train": {
+          "mae": 0.6748276947799676,
+          "rmse": 0.8400999125692254,
+          "r2": 0.9103493136448868,
+          "biais": 1.6045181241668928e-16
+        }
+      },
+      "Régression linéaire": {
+        "test": {
+          "mae": 0.7923503911249818,
+          "rmse": 0.9601749711776452,
+          "r2": 0.8698194858032287,
+          "biais": -0.5969998334979243
+        },
+        "train": {
+          "mae": 0.6653332378166051,
+          "rmse": 0.842018367472904,
+          "r2": 0.9099393929303269,
+          "biais": -2.9937202678004223e-15
+        }
+      },
+      "Forêt aléatoire": {
+        "test": {
+          "mae": 0.5565624450415683,
+          "rmse": 0.6789651141164579,
+          "r2": 0.9349061226507457,
+          "biais": -0.2934103838393097
+        },
+        "train": {
+          "mae": 0.34085537051334625,
+          "rmse": 0.4399094688107904,
+          "r2": 0.975417935161169,
+          "biais": -0.002820255340977961
+        }
+      }
+    },
+    "linear_year_c_par_decennie": 0.2331658731624289,
+    "importance_foret": {
+      "latitude": 0.8387469795825709,
+      "longitude": 0.07700817224602644,
+      "year": 0.06691954939030052,
+      "elevation": 0.01732529878110211
+    },
+    "seed": 42
+  },
+  "versions": {
+    "scikit_learn": "1.6.1",
+    "pandas": "2.2.3",
+    "numpy": "2.4.6"
+  },
+  "processed_at": "2026-11-30T21:49:42.219222+00:00"
+}
