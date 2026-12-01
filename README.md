@@ -8,7 +8,7 @@ Le projet construit un pipeline complet (extraction, traitement, visualisation, 
 **MongoDB Atlas** (offre gratuite), exécuté dans **Google Colab (Python)**, et en documente honnêtement les limites.
 
 > **État au 1er décembre 2026** : les **40 villes** prévues sont en base (extraction étalée sur 3 jours à cause du quota de l'API gratuite).
-> Les étapes 1 à 4 sont réalisées et vérifiées. Les passages marqués ⚠️ sont à compléter avant le rendu.
+> Les étapes 1 à 5 sont réalisées et vérifiées sur les 40 villes. Restent à ajouter quelques captures d'écran (Atlas : utilisateurs et réseau).
 
 **Sommaire** : [1. Architecture](#1-architecture-et-workflow) · [2. Données](#2-données) ·
 [3. Pipeline](#3-pipeline-étape-par-étape) · [4. Résultats](#4-résultats-au-01122026-40-villes) ·
@@ -224,7 +224,9 @@ de 3 à 15 villes : c'est un constat sur cet échantillon, pas une loi.
 Export compressé de `raw_climate`, restauration dans une base de test séparée (`climat_europe_restore_test`), puis
 vérification d'intégrité par **comptage de documents et empreinte SHA-256**. La base source n'est jamais modifiée.
 
-⚠️ **Capture « INTÉGRITÉ OK » à ajouter** après exécution : `captures/integrite_ok.png`.
+Résultat du 1er décembre 2026 : 3 040 documents à la source et après restauration, empreintes SHA-256 identiques, « INTÉGRITÉ OK ».
+
+![Vérification d'intégrité](captures/integrite_ok.png)
 
 ---
 
