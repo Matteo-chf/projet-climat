@@ -10,54 +10,54 @@
       "hot_days_30_mean",
       "frost_days_mean"
     ],
-    "silhouette": 0.34665471382448726,
-    "ari_moyen": 0.7336261582988001,
-    "ari_min": 0.3264754467637783,
-    "variance_pca_2_composantes": 0.6661386889281479,
-    "n_villes": 26,
+    "silhouette": 0.36917136813905155,
+    "ari_moyen": 0.7633273499873228,
+    "ari_min": 0.465409383624655,
+    "variance_pca_2_composantes": 0.7175942163113767,
+    "n_villes": 40,
     "choix_k": [
       {
         "k": 2,
-        "silhouette": 0.28405963242512355,
-        "inertia": 103.5181973085671
+        "silhouette": 0.36809721701454506,
+        "inertia": 152.95497354560078
       },
       {
         "k": 3,
-        "silhouette": 0.3078619892358925,
-        "inertia": 77.9470065745046
+        "silhouette": 0.322782483197928,
+        "inertia": 112.75881084031121
       },
       {
         "k": 4,
-        "silhouette": 0.3140843213608129,
-        "inertia": 58.53913925992165
+        "silhouette": 0.339201512500111,
+        "inertia": 88.74623419885351
       },
       {
         "k": 5,
-        "silhouette": 0.34665471382448726,
-        "inertia": 43.49362735718297
+        "silhouette": 0.36917136813905155,
+        "inertia": 68.19380452741028
       },
       {
         "k": 6,
-        "silhouette": 0.2954062920271127,
-        "inertia": 36.74381116700683
+        "silhouette": 0.3578926697397632,
+        "inertia": 54.97169820390134
       },
       {
         "k": 7,
-        "silhouette": 0.306929092409603,
-        "inertia": 30.839497877690107
+        "silhouette": 0.34430262659632493,
+        "inertia": 44.61154548861752
       },
       {
         "k": 8,
-        "silhouette": 0.28647730923164466,
-        "inertia": 26.796332366357113
+        "silhouette": 0.33814075473173905,
+        "inertia": 39.005186199025445
       }
     ],
     "groupes": {
-      "1": "Helsinki, Kiev, Moscou, Oslo, Prague, Saint-Petersbourg, Stockholm, Varsovie",
-      "2": "Munich, Reykjavik, Zurich",
-      "3": "Amsterdam, Berlin, Bruxelles, Copenhague, Dublin, Londres, Paris, Strasbourg",
-      "4": "Bordeaux, Budapest, Lyon, Milan, Vienne",
-      "5": "Brest, Marseille"
+      "1": "Belgrade, Berlin, Bucarest, Budapest, Helsinki, Kiev, Moscou, Munich, Oslo, Prague, Saint-Petersbourg, Sofia, Stockholm, Varsovie, Vienne",
+      "2": "Milan, Reykjavik, Zurich",
+      "3": "Amsterdam, Bordeaux, Brest, Bruxelles, Copenhague, Dublin, Edimbourg, Londres, Lyon, Paris, Strasbourg",
+      "4": "Barcelone, Istanbul, Lisbonne, Marseille, Naples, Palerme, Rome",
+      "5": "Athenes, Madrid, Seville, Valence"
     }
   },
   "regression": {
@@ -70,58 +70,58 @@
     "cible": "temperature annuelle moyenne (degC)",
     "entrainement": "<= 2015",
     "test": "2016-2025",
-    "n_train": 1716,
-    "n_test": 260,
+    "n_train": 2640,
+    "n_test": 400,
     "modeles": {
       "Référence : moyenne passée de la ville": {
         "test": {
-          "mae": 1.483086748251748,
-          "rmse": 1.6341765177539935,
-          "r2": 0.6229116182943798,
-          "biais": -1.4830301515151514
+          "mae": 1.4014466969696968,
+          "rmse": 1.552588126619743,
+          "r2": 0.8218095602006468,
+          "biais": -1.4000772954545453
         },
         "train": {
-          "mae": 0.6748276947799676,
-          "rmse": 0.8400999125692254,
-          "r2": 0.9103493136448868,
-          "biais": 1.6045181241668928e-16
+          "mae": 0.6110808689164371,
+          "rmse": 0.7701251585180338,
+          "r2": 0.9601728306058159,
+          "biais": 1.784767619889835e-16
         }
       },
       "Régression linéaire": {
         "test": {
-          "mae": 0.7923503911249818,
-          "rmse": 0.9601749711776452,
-          "r2": 0.8698194858032287,
-          "biais": -0.5969998334979243
+          "mae": 0.8587036250630061,
+          "rmse": 1.059057117698056,
+          "r2": 0.9170892878823538,
+          "biais": -0.6324309763855522
         },
         "train": {
-          "mae": 0.6653332378166051,
-          "rmse": 0.842018367472904,
-          "r2": 0.9099393929303269,
-          "biais": -2.9937202678004223e-15
+          "mae": 0.7320908789093226,
+          "rmse": 0.9159811790468702,
+          "r2": 0.9436583035858938,
+          "biais": 3.194750861163784e-15
         }
       },
       "Forêt aléatoire": {
         "test": {
-          "mae": 0.5565624450415683,
-          "rmse": 0.6789651141164579,
-          "r2": 0.9349061226507457,
-          "biais": -0.2934103838393097
+          "mae": 0.5675195236169918,
+          "rmse": 0.7025674656974831,
+          "r2": 0.9635121773758077,
+          "biais": -0.36870201212254045
         },
         "train": {
-          "mae": 0.34085537051334625,
-          "rmse": 0.4399094688107904,
-          "r2": 0.975417935161169,
-          "biais": -0.002820255340977961
+          "mae": 0.3257773457893798,
+          "rmse": 0.42551891945074927,
+          "r2": 0.9878410921287197,
+          "biais": -0.0030768879612790324
         }
       }
     },
-    "linear_year_c_par_decennie": 0.2331658731624289,
+    "linear_year_c_par_decennie": 0.2020121892286817,
     "importance_foret": {
-      "latitude": 0.8387469795825709,
-      "longitude": 0.07700817224602644,
-      "year": 0.06691954939030052,
-      "elevation": 0.01732529878110211
+      "latitude": 0.906896372502081,
+      "longitude": 0.035491674594998815,
+      "elevation": 0.029256494349224983,
+      "year": 0.0283554585536952
     },
     "seed": 42
   },
@@ -130,5 +130,5 @@
     "pandas": "2.2.3",
     "numpy": "2.4.6"
   },
-  "processed_at": "2026-11-30T21:49:42.219222+00:00"
+  "processed_at": "2026-12-01T10:49:10.002084+00:00"
 }

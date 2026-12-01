@@ -7,11 +7,11 @@ a-t-il évolué depuis 1950, et quelles villes se ressemblent par leur régime c
 Le projet construit un pipeline complet (extraction, traitement, visualisation, machine learning) autour de
 **MongoDB Atlas** (offre gratuite), exécuté dans **Google Colab (Python)**, et en documente honnêtement les limites.
 
-> **État au 1er décembre 2026** : 39 villes sur les 40 prévues sont en base (Édimbourg manque : quota journalier de l'API gratuite atteint).
+> **État au 1er décembre 2026** : les **40 villes** prévues sont en base (extraction étalée sur 3 jours à cause du quota de l'API gratuite).
 > Les étapes 1 à 4 sont réalisées et vérifiées. Les passages marqués ⚠️ sont à compléter avant le rendu.
 
 **Sommaire** : [1. Architecture](#1-architecture-et-workflow) · [2. Données](#2-données) ·
-[3. Pipeline](#3-pipeline-étape-par-étape) · [4. Résultats](#4-résultats-au-01122026-39-villes) ·
+[3. Pipeline](#3-pipeline-étape-par-étape) · [4. Résultats](#4-résultats-au-01122026-40-villes) ·
 [5. Limites](#5-limites-assumées-et-choix-darchitecture) · [6. Énergie](#6-sobriété-énergétique-codecarbon) ·
 [7. Reproduire](#7-reproduire-le-projet) · [8. Structure](#8-structure-du-dépôt)
 
@@ -60,7 +60,7 @@ une seule région. Neo4j Aura n'est pas utilisé : les données sont des documen
   Les données viennent de réanalyses météorologiques (ERA5 / ERA5-Land, modèle « best match » d'Open-Meteo),
   pas de mesures de stations.
 - **Périmètre** : 1950-01-01 à 2025-12-31 (76 années complètes, 2026 exclue car incomplète), pas de temps journalier.
-- **Villes** : 40 prévues, **39 extraites** au 01/12/2026 (Édimbourg manque). Liste prévue dans `notebooks/01_extraction.ipynb`.
+- **Villes** : **40 extraites** au 01/12/2026. Liste dans `notebooks/01_extraction.ipynb`.
 - **Variables conservées (minimisation)** : température maximale, minimale et moyenne à 2 m (°C), précipitations
   journalières cumulées (mm).
 - **Modifications apportées** (exigence CC BY) : regroupement par ville-année, agrégation, calcul d'indicateurs.
@@ -70,7 +70,7 @@ changement climatique (C3S) traitées par Open-Meteo.
 
 ### Dictionnaire de données
 
-**`raw_climate`** : un document par ville et par année (2 964 documents au 01/12/2026)
+**`raw_climate`** : un document par ville et par année (3 040 documents au 01/12/2026)
 
 | Champ | Type | Description |
 |---|---|---|
@@ -93,7 +93,7 @@ changement climatique (C3S) traitées par Open-Meteo.
 | `n_valid_tmean`, `n_valid_precip`, `completeness_temp`, `completeness_precip` | Contrôle de complétude |
 | `source_collection`, `processed_at`, `pipeline` | Traçabilité du traitement |
 
-**`processed_climate_city`** : un document par ville (39), c'est la table d'entrée du machine learning
+**`processed_climate_city`** : un document par ville (40), c'est la table d'entrée du machine learning
 
 | Champ | Description |
 |---|---|
@@ -123,7 +123,7 @@ changement climatique (C3S) traitées par Open-Meteo.
 ![Exemple de document ville-année](captures/document_exemple.png)
 
 ### Étape 2 : traitement (`notebooks/02_traitement.ipynb`)
-1. **Lecture** de `raw_climate` dans un tableau journalier pandas (1 082 601 lignes pour 39 villes).
+1. **Lecture** de `raw_climate` dans un tableau journalier pandas (1 110 360 lignes pour 40 villes).
 2. **Contrôles qualité** (mesurés avant tout nettoyage) : listes de longueurs incohérentes, doublons ville-année et
    ville-date, années hors période, nombre de jours inattendu, valeurs manquantes, valeurs hors bornes physiques,
    `tmin` supérieure à `tmax`.
@@ -134,10 +134,10 @@ changement climatique (C3S) traitées par Open-Meteo.
 5. **Vérification croisée pandas / PySpark** : le script refuse d'écrire dans MongoDB si les deux moteurs divergent.
 6. **Écriture idempotente** dans `processed_climate_*` et rapport qualité.
 
-Résultat observé au 01/12/2026 (2 964 documents, 39 villes) : **aucun défaut détecté** (0 valeur manquante, 0 doublon, 0 valeur hors bornes, 0 année manquante). 2 964 années-villes calculées, **2 964 retenues** (0 exclue pour complétude < 95 %).
+Résultat observé au 01/12/2026 (3 040 documents, 40 villes) : **aucun défaut détecté** (0 valeur manquante, 0 doublon, 0 valeur hors bornes, 0 année manquante). 3 040 années-villes calculées, **3 040 retenues** (0 exclue pour complétude < 95 %).
 C'est attendu pour une réanalyse, qui est une grille sans trou par construction. Les contrôles ont été testés sur
 des données volontairement abîmées (doublon, 999 °C, `tmin` > `tmax`, liste tronquée) et détectent chaque défaut.
-Écart maximal pandas / PySpark sur les moyennes annuelles : **2,5 × 10⁻¹⁴** ; pente de Paris identique dans les deux moteurs (0,2787 °C par décennie).
+Écart maximal pandas / PySpark sur les moyennes annuelles : **2,8 × 10⁻¹⁴** ; pente de Paris identique dans les deux moteurs (0,2787 °C par décennie).
 
 ![Rapport qualité avant nettoyage](captures/qualite_donnees_rapport.png)
 ![Nettoyage](captures/qualite_donnees_nettoyage.png)
@@ -151,7 +151,7 @@ Lecture depuis MongoDB (`processed_climate_*`), quatre graphiques produits dans 
 
 ![Écart annuel](figures/1_ecart_annuel_europe.png)
 ![Tendance par ville](figures/2_tendance_par_ville.png)
-![Carte](figures/3_carte_rechauffement.png)
+[Carte interactive du réchauffement par ville (fichier HTML à télécharger puis ouvrir dans un navigateur)](figures/3_carte_rechauffement.html)
 ![Jours chauds](figures/4_jours_chauds.png)
 
 ### Étape 4 : machine learning (`notebooks/04_machine_learning.ipynb`)
@@ -164,36 +164,44 @@ Lit `processed_climate_city` et `processed_climate_annual` (étape 2), écrit `m
   les températures dans les distances.
 - La tendance de réchauffement, la latitude, la longitude et l'altitude sont **exclues** du regroupement : les groupes
   viennent du climat, et on regarde ensuite si ces groupes se réchauffent différemment.
-- Nombre de groupes k de 2 à 8, choisi par le **score de silhouette** : k = 2 (0,369). Les autres valeurs sont proches
-  (k = 5 : 0,358 ; k = 6 : 0,350), donc le découpage en deux n'écrase pas nettement les autres.
-- Stabilité : ARI entre 20 relances (autres graines) : 0,94 en moyenne, 0,90 au minimum. Le découpage en 2 groupes est stable.
-- `tmean_mean` et `frost_days_mean` sont corrélées à 0,90 : la température pèse un peu plus que les autres variables.
+- Nombre de groupes k de 2 à 8, choisi par le **score de silhouette** : k = 5 (0,369). Attention : k = 2 obtient 0,368,
+  presque la même valeur ; k = 5 donne simplement des groupes plus lisibles.
+- Stabilité : ARI entre 20 relances (autres graines) : 0,76 en moyenne, 0,47 au minimum.
 
-| Groupe | Villes | Temp. moyenne | Particularité | Tendance (°C/décennie) |
+| Groupe | Villes | Temp. moyenne | Particularité (écart à la moyenne des villes) | Tendance (°C/décennie) |
 |---|---|---|---|---|
-| 1 | 27 villes : Amsterdam, Belgrade, Berlin, Bordeaux, Bruxelles, Bucarest, Budapest, Copenhague, Dublin, Helsinki, Kiev, Londres, Lyon, Milan, Moscou, Munich, Oslo, Paris, Prague, Reykjavik, Saint-Pétersbourg, Sofia, Stockholm, Strasbourg, Varsovie, Vienne, Zurich | 9,2 °C | ≈ 89 jours de gel, ≈ 7 jours ≥ 30 °C par an | 0,29 |
-| 2 | 12 villes : Athènes, Barcelone, Brest, Istanbul, Lisbonne, Madrid, Marseille, Naples, Palerme, Rome, Séville, Valence | 15,8 °C | ≈ 7 jours de gel, ≈ 34 jours ≥ 30 °C par an | 0,20 |
+| 1 | 15 villes : Belgrade, Berlin, Bucarest, Budapest, Helsinki, Kiev, Moscou, Munich, Oslo, Prague, Saint-Pétersbourg, Sofia, Stockholm, Varsovie, Vienne | 8,4 °C | continental : grande amplitude thermique (+1,0), beaucoup de gel (+1,0) | 0,31 |
+| 2 | 3 villes : Milan, Reykjavik, Zurich | 8,6 °C | très arrosé (précipitations annuelles +2,5) | 0,30 |
+| 3 | 11 villes : Amsterdam, Bordeaux, Brest, Bruxelles, Copenhague, Dublin, Édimbourg, Londres, Lyon, Paris, Strasbourg | 10,6 °C | océanique et tempéré : faible amplitude thermique (−0,9) et pluie régulière (−0,9) | 0,24 |
+| 4 | 7 villes : Barcelone, Istanbul, Lisbonne, Marseille, Naples, Palerme, Rome | 15,8 °C | méditerranéen : pluies très saisonnières (+1,5), peu de gel (−1,2) | 0,20 |
+| 5 | 4 villes : Athènes, Madrid, Séville, Valence | 16,7 °C | chaud et sec : jours ≥ 30 °C (+2,5), précipitations (−1,4) | 0,22 |
 
-*Lecture honnête.* Le résultat est surtout un axe **froid / chaud** : le groupe 1 réunit le nord, le centre et l'est de
-l'Europe plus Bordeaux, Lyon, Milan et Paris ; le groupe 2 réunit le pourtour méditerranéen, la péninsule ibérique et
-Brest. La silhouette de 0,37 indique une structure modérée, pas des groupes nets. Brest est classée avec les villes du
-sud à cause de ses hivers sans gel, pas de ses étés (peu de jours chauds). Les villes du groupe 2 se réchauffent en
-moyenne moins vite que celles du groupe 1 (0,20 contre 0,29 °C par décennie, écart de température 1995-2025 contre
-1950-1980 : +0,96 contre +1,34 °C). C'est un constat sur cet échantillon de 39 villes, non testé statistiquement et sans
-lien de cause démontré.
+![Choix de k](figures/5_choix_k.png)
+![Groupes climatiques](figures/6_groupes_climatiques.png)
+![Profil des groupes](figures/7_profil_groupes.png)
+![Réchauffement par groupe](figures/8_rechauffement_par_groupe.png)
+
+*Lecture honnête.* La structure est **modérée** : la silhouette de 0,37 reste loin de groupes nets, le groupe 2 ne compte
+que 3 villes, et au moins une relance sur vingt donne un découpage assez différent (ARI minimum 0,47). Les groupes
+correspondent à des régimes lisibles (continental, très arrosé, océanique, méditerranéen, chaud et sec). Les groupes
+continentaux se réchauffent le plus vite (0,30-0,31 °C par décennie), les groupes méditerranéen et chaud et sec le moins
+vite (0,20-0,22). L'écart entre groupes n'est que de 0,11 °C par décennie, non testé statistiquement, sur des groupes
+de 3 à 15 villes : c'est un constat sur cet échantillon, pas une loi.
 
 **Algorithme 2 : régression de la température annuelle d'une ville (°C).**
 - Variables : année, latitude, longitude, altitude. Aucune statistique calculée sur toutes les années n'est utilisée
   comme variable (ce serait une fuite de données du test vers l'entraînement).
-- **Validation temporelle** : entraînement 1950-2015 (2 574 lignes), test 2016-2025 (390 lignes), jamais l'inverse.
+- **Validation temporelle** : entraînement 1950-2015 (2 640 lignes), test 2016-2025 (400 lignes), jamais l'inverse.
 - Modèles : régression linéaire ; forêt aléatoire (300 arbres, `min_samples_leaf = 3`, sans réglage fin) ; référence =
   moyenne passée de chaque ville.
 
 | Modèle | RMSE entraînement | RMSE test | MAE test | R² test | Biais test (prédit − observé) |
 |---|---|---|---|---|---|
-| Référence : moyenne passée de la ville | 0,78 | 1,56 | 1,41 | 0,82 | −1,41 °C |
-| Régression linéaire | 0,92 | 1,07 | 0,86 | 0,92 | −0,64 °C |
-| Forêt aléatoire | 0,42 | 0,69 | 0,56 | 0,97 | −0,33 °C |
+| Référence : moyenne passée de la ville | 0,77 | 1,55 | 1,40 | 0,82 | −1,40 °C |
+| Régression linéaire | 0,92 | 1,06 | 0,86 | 0,92 | −0,63 °C |
+| Forêt aléatoire | 0,43 | 0,70 | 0,57 | 0,96 | −0,37 °C |
+
+![Régression sur la période de test](figures/9_regression_test.png)
 
 *Lecture honnête.*
 - Les deux modèles battent la référence sur la période de test, et la forêt fait mieux que la régression linéaire.
@@ -203,16 +211,12 @@ lien de cause démontré.
 - Le **R² est gonflé** par les écarts entre villes (le Nord est froid, le Sud chaud) : la latitude porte 91 % de
   l'importance dans la forêt, l'année 3 %. Même la référence « moyenne passée » obtient un R² de 0,82. Le biais est la
   mesure la plus parlante pour la tendance.
-- Le coefficient de l'année en régression linéaire est de **+0,204 °C par décennie**, contre +0,263 pour la tendance
+- Le coefficient de l'année en régression linéaire est de **+0,202 °C par décennie**, contre +0,261 pour la tendance
   moyenne de l'étape 2 (calculée sur 1950-2025). Cet écart est cohérent avec un réchauffement plus rapide après 2015
   que sur 1950-2015 (hypothèse non testée ici).
-- Les coefficients de latitude (−0,54 °C par degré) et d'altitude (−0,65 °C par 100 m) ont le signe attendu.
-- Limites : 39 villes ; 10 années de test fortement liées entre elles ; pas de réglage des hyperparamètres ; une seule
+- Limites : 40 villes ; 10 années de test fortement liées entre elles ; pas de réglage des hyperparamètres ; une seule
   découpe temporelle ; les réanalyses (ERA5 / ERA5-Land, modèle « best match ») ne sont pas parfaitement homogènes
   dans le temps. À ne pas présenter comme une prévision du climat futur.
-
-⚠️ **Figures à déposer** dans `figures/` après exécution du notebook : `5_choix_k.png`, `6_groupes_climatiques.png`,
-`7_profil_groupes.png`, `8_rechauffement_par_groupe.png`, `9_regression_test.png`.
 
 ### Étape 5 : sauvegarde et restauration (`notebooks/05_sauvegarde_restauration.ipynb`)
 Export compressé de `raw_climate`, restauration dans une base de test séparée (`climat_europe_restore_test`), puis
@@ -222,16 +226,16 @@ vérification d'intégrité par **comptage de documents et empreinte SHA-256**. 
 
 ---
 
-## 4. Résultats (au 01/12/2026, 39 villes)
+## 4. Résultats (au 01/12/2026, 40 villes)
 
 | Mesure | Valeur |
 |---|---|
-| Écart moyen 1995-2025 par rapport à 1950-1980 | environ **+1,2 °C** |
-| Tendance moyenne 1950-2025 | environ **+0,26 °C par décennie** |
+| Écart moyen 1995-2025 par rapport à 1950-1980 | environ **+1,2 °C** (1,21) |
+| Tendance moyenne 1950-2025 | environ **+0,26 °C par décennie** (0,261) |
 | Réchauffement le plus rapide | Milan (+0,41 °C par décennie), puis Oslo (+0,40) et Kiev (+0,37) |
 | Réchauffement le plus lent | Dublin (+0,13), puis Athènes et Brest (+0,14 chacune) |
 
-Les villes du pourtour méditerranéen et de la péninsule ibérique (groupe 2 de l'étape 4) se réchauffent en moyenne moins vite (0,20 °C par décennie) que les autres (0,29), dans cet échantillon.
+Les villes continentales du nord et de l'est (groupe 1 de l'étape 4) se réchauffent en moyenne le plus vite (0,31 °C par décennie) ; les villes méditerranéennes et ibériques (groupes 4 et 5) le moins vite (0,20 à 0,22), dans cet échantillon.
 
 ---
 
@@ -254,7 +258,7 @@ cluster ; réplication multi-régions.
 | Contrôle d'accès (IAM) | Utilisateur dédié `climat_user`, privilège `readWrite` limité aux bases `climat_europe` et `climat_europe_restore_test` (accès à une autre base refusé, vérifié : `OperationFailure`) ; secrets stockés hors du code (Secrets Colab), identifiants jamais versionnés | Liste d'accès réseau ouverte (`0.0.0.0/0`) car Colab n'a pas d'IP fixe. Le projet Atlas contient aussi 3 comptes `atlasAdmin`, non utilisés par ce pipeline | Droits limités par base et par collection, liste d'IP restreinte ou connexion privée, authentification multifacteur, suppression des comptes administrateurs inutilisés |
 | Gouvernance des données | Champ `source` dans chaque document, champs de traçabilité (`processed_at`, `pipeline`) dans les collections traitées, licence CC BY 4.0 et dictionnaire de données dans ce README, 4 variables seulement stockées (minimisation) | Pas de catalogue de données géré | Catalogue de données (type Glue Data Catalog ou Purview), politique de rétention et de classification formalisée |
 | Conformité (ISO/IEC 27018) | Les données sont des réanalyses météorologiques **non personnelles** : la norme, dédiée à la protection des données personnelles dans le cloud, ne s'applique donc pas ici | n/a | Chiffrement, masquage et tokenisation si des données personnelles étaient intégrées |
-| FinOps / sobriété | Mesure de l'énergie avec CodeCarbon à chaque étape, taille des collections suivie sur les 512 Mo (78,4 Mo de données sur 512, dont 77,1 Mo pour `raw_climate` ; Atlas affiche une taille logique de 105,5 Mo, qui inclut aussi les index et la base de test de restauration), stockage par ville-année plutôt que par jour | Quotas fixes, pas de facturation à l'usage | Suivi de la facture, politique de cycle de vie des données, alertes de budget |
+| FinOps / sobriété | Mesure de l'énergie avec CodeCarbon à chaque étape, taille des collections suivie sur les 512 Mo (80,4 Mo de données sur 512, dont 79,0 Mo pour `raw_climate` ; Atlas affiche une taille logique plus élevée, qui inclut aussi les index et la base de test de restauration), stockage par ville-année plutôt que par jour | Quotas fixes, pas de facturation à l'usage | Suivi de la facture, politique de cycle de vie des données, alertes de budget |
 
 ![Utilisateurs Atlas et droits](captures/atlas_utilisateurs.png)
 ![Liste d'accès réseau](captures/atlas_reseau.png)
@@ -269,7 +273,7 @@ uniquement ce qui a été réellement observé.
 - Chaque ville correspond à une maille de plusieurs kilomètres : l'effet d'îlot de chaleur urbain n'est pas capté et
   l'altitude est celle de la maille.
 - La moyenne sur les villes est une moyenne simple d'un échantillon, pas une moyenne continentale.
-- 2026 est exclue car incomplète. L'échantillon de villes (39 sur 40 prévues, Édimbourg manque) est limité par le quota de l'API gratuite.
+- 2026 est exclue car incomplète. L'extraction des 40 villes s'est étalée sur 3 jours à cause du quota de l'API gratuite.
 
 ---
 
@@ -282,9 +286,10 @@ Mesures de l'énergie et des émissions estimées, une par étape (fichiers dans
 | Extraction, jour 1 (13/11) | 304 s | 0,0034 kWh | 0,19 g CO₂e |
 | Extraction, jour 2 (30/11) | 1 349 s | 0,0041 kWh | 0,17 g CO₂e |
 | Extraction, jour 3 (01/12) | 1 350 s | 0,0041 kWh | 0,17 g CO₂e |
-| Traitement (39 villes) | 247 s | 0,00083 kWh | 0,034 g CO₂e |
-| Visualisation | 188 s | 0,00058 kWh | 0,024 g CO₂e |
-| Machine learning | 121 s | 0,00040 kWh | 0,017 g CO₂e |
+| Extraction, jour 3 bis (Édimbourg) | quelques secondes | n.d. | 0,003 g CO₂e |
+| Traitement (40 villes) | 70 s | ≈ 0,0003 kWh (déduit des g CO₂e) | 0,012 g CO₂e |
+| Visualisation | 15 s | 0,000072 kWh | 0,0030 g CO₂e |
+| Machine learning | 17 s | 0,000084 kWh | 0,0035 g CO₂e |
 
 Ces valeurs sont des **ordres de grandeur** : CodeCarbon est configuré avec l'intensité carbone du réseau français
 (`FRA`) par hypothèse, car la localisation du centre de calcul de Colab n'est pas connue.
