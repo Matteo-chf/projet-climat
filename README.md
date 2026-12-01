@@ -322,5 +322,5 @@ projet-climat/
 
 ## 9. Licence et crédits
 
-Code : ⚠️ choisir une licence (par exemple MIT). Données : Open-Meteo, **CC BY 4.0**, indiquées comme modifiées
+Code : licence **MIT** (fichier `LICENSE`). Données : Open-Meteo, **CC BY 4.0**, indiquées comme modifiées
 (agrégées). Réanalyses : ERA5 et ERA5-Land (ECMWF / Copernicus Climate Change Service).
