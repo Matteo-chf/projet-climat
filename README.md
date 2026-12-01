@@ -281,10 +281,10 @@ Mesures de l'énergie et des émissions estimées, une par étape (fichiers dans
 |---|---|---|---|
 | Extraction, jour 1 (13/11) | 304 s | 0,0034 kWh | 0,19 g CO₂e |
 | Extraction, jour 2 (30/11) | 1 349 s | 0,0041 kWh | 0,17 g CO₂e |
-| Extraction, jour 3 (01/12) | ⚠️ voir `energie/emissions_jour3.csv` | ⚠️ | 0,17 g CO₂e |
-| Traitement (39 villes) | 247 s | ⚠️ voir `energie/emissions_traitement.csv` | 0,034 g CO₂e |
-| Visualisation | 188 s | ⚠️ voir `energie/emissions_visualisation.csv` | 0,024 g CO₂e |
-| Machine learning | 121 s | ⚠️ voir `energie/emissions_ml.csv` | 0,017 g CO₂e |
+| Extraction, jour 3 (01/12) | ⚠️ durée à relever dans `energie/emissions_jour3.csv` | 0,0041 kWh | 0,17 g CO₂e |
+| Traitement (39 villes) | 247 s | 0,00083 kWh | 0,034 g CO₂e |
+| Visualisation | 188 s | 0,00058 kWh | 0,024 g CO₂e |
+| Machine learning | 121 s | 0,00040 kWh | 0,017 g CO₂e |
 
 Ces valeurs sont des **ordres de grandeur** : CodeCarbon est configuré avec l'intensité carbone du réseau français
 (`FRA`) par hypothèse, car la localisation du centre de calcul de Colab n'est pas connue.
