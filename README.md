@@ -8,7 +8,7 @@ Le projet construit un pipeline complet (extraction, traitement, visualisation, 
 **MongoDB Atlas** (offre gratuite), exécuté dans **Google Colab (Python)**, et en documente honnêtement les limites.
 
 > **État au 1er décembre 2026** : les **40 villes** prévues sont en base (extraction étalée sur 3 jours à cause du quota de l'API gratuite).
-> Les étapes 1 à 5 sont réalisées et vérifiées sur les 40 villes. Restent à ajouter quelques captures d'écran (Atlas : utilisateurs et réseau).
+> Les étapes 1 à 5 sont réalisées et vérifiées sur les 40 villes. Reste à ajouter une capture d'écran Atlas (liste d'accès réseau).
 
 **Sommaire** : [1. Architecture](#1-architecture-et-workflow) · [2. Données](#2-données) ·
 [3. Pipeline](#3-pipeline-étape-par-étape) · [4. Résultats](#4-résultats-au-01122026-40-villes) ·
