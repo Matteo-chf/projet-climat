@@ -293,6 +293,8 @@ Mesures de l'énergie et des émissions estimées, une par étape (fichiers dans
 | Visualisation | 15 s | 0,000072 kWh | 0,0030 g CO₂e |
 | Machine learning | 17 s | 0,000084 kWh | 0,0035 g CO₂e |
 
+Les valeurs viennent des fichiers `energie/emissions_*.csv`. Chaque relance d'un notebook donne quelques secondes et quelques milligrammes d'écart, donc les sorties enregistrées dans les notebooks peuvent différer légèrement.
+
 Ces valeurs sont des **ordres de grandeur** : CodeCarbon est configuré avec l'intensité carbone du réseau français
 (`FRA`) par hypothèse, car la localisation du centre de calcul de Colab n'est pas connue.
 Le cloud gratuit a aussi un coût caché non mesuré ici (stockage, réseau, serveurs Atlas).
