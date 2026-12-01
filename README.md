@@ -151,7 +151,9 @@ Lecture depuis MongoDB (`processed_climate_*`), quatre graphiques produits dans 
 
 ![Écart annuel](figures/1_ecart_annuel_europe.png)
 ![Tendance par ville](figures/2_tendance_par_ville.png)
-[Carte interactive du réchauffement par ville (fichier HTML à télécharger puis ouvrir dans un navigateur)](figures/3_carte_rechauffement.html)
+![Carte](figures/3_carte_rechauffement.png)
+
+Carte interactive : télécharger `figures/3_carte_rechauffement.html` et l'ouvrir dans un navigateur.
 ![Jours chauds](figures/4_jours_chauds.png)
 
 ### Étape 4 : machine learning (`notebooks/04_machine_learning.ipynb`)
@@ -287,7 +289,7 @@ Mesures de l'énergie et des émissions estimées, une par étape (fichiers dans
 | Extraction, jour 2 (30/11) | 1 349 s | 0,0041 kWh | 0,17 g CO₂e |
 | Extraction, jour 3 (01/12) | 1 350 s | 0,0041 kWh | 0,17 g CO₂e |
 | Extraction, jour 3 bis (Édimbourg) | quelques secondes | n.d. | 0,003 g CO₂e |
-| Traitement (40 villes) | 70 s | ≈ 0,0003 kWh (déduit des g CO₂e) | 0,012 g CO₂e |
+| Traitement (40 villes) | 78 s | 0,00033 kWh | 0,014 g CO₂e |
 | Visualisation | 15 s | 0,000072 kWh | 0,0030 g CO₂e |
 | Machine learning | 17 s | 0,000084 kWh | 0,0035 g CO₂e |
 
