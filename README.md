@@ -337,3 +337,18 @@ projet-climat/
 
 Code : licence **MIT** (fichier `LICENSE`). Données : Open-Meteo, **CC BY 4.0**, indiquées comme modifiées
 (agrégées). Réanalyses : ERA5 et ERA5-Land (ECMWF / Copernicus Climate Change Service).
+
+## Tableau de bord (Streamlit)
+
+Application interactive dans `app/streamlit_app.py` : indicateurs clés, écart de température, détail par ville,
+carte, groupes K-means, résultats de la régression et architecture bronze/silver/gold.
+Elle lit directement MongoDB Atlas ; sans connexion, elle utilise l'instantané CSV de `app/data/`.
+
+```bash
+pip install -r app/requirements.txt
+export MONGO_URI="mongodb+srv://..."      # ou .streamlit/secrets.toml (jamais committé)
+python app/export_snapshot.py             # une fois : crée les CSV de repli dans app/data/
+streamlit run app/streamlit_app.py
+```
+
+Déploiement possible sur Streamlit Community Cloud (dépôt GitHub, `app/streamlit_app.py`, secret `MONGO_URI`).
