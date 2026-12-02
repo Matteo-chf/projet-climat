@@ -340,6 +340,8 @@ Code : licence **MIT** (fichier `LICENSE`). Données : Open-Meteo, **CC BY 4.0**
 
 ## Tableau de bord (Streamlit)
 
+Application en ligne : https://projet-climat-5t2jwgjf9ndwfkivjgxnfn.streamlit.app/
+
 Application interactive dans `app/streamlit_app.py` : indicateurs clés, écart de température, détail par ville,
 carte, groupes K-means, résultats de la régression et architecture bronze/silver/gold.
 Elle lit directement MongoDB Atlas ; sans connexion, elle utilise l'instantané CSV de `app/data/`.
